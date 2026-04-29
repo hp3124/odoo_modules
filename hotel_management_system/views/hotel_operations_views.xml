@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- AMENITY -->
+    <record id="view_hotel_amenity_list" model="ir.ui.view">
+        <field name="name">hotel.amenity.list</field>
+        <field name="model">hotel.amenity</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="charge_type"/>
+                <field name="price"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hotel_amenity_form" model="ir.ui.view">
+        <field name="name">hotel.amenity.form</field>
+        <field name="model">hotel.amenity</field>
+        <field name="arch" type="xml">
+            <form string="Amenity">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Amenity name..."/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="charge_type"/>
+                            <field name="price"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1" placeholder="Describe this amenity..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_amenity" model="ir.actions.act_window">
+        <field name="name">Amenities</field>
+        <field name="res_model">hotel.amenity</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- RATE PLAN -->
+    <record id="view_hotel_rate_plan_list" model="ir.ui.view">
+        <field name="name">hotel.rate.plan.list</field>
+        <field name="model">hotel.rate.plan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="hotel_id"/>
+                <field name="room_type_id"/>
+                <field name="board_type"/>
+                <field name="price"/>
+                <field name="min_nights"/>
+                <field name="is_refundable"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hotel_rate_plan_form" model="ir.ui.view">
+        <field name="name">hotel.rate.plan.form</field>
+        <field name="model">hotel.rate.plan</field>
+        <field name="arch" type="xml">
+            <form string="Rate Plan">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Rate plan name..."/></h1>
+                    </div>
+                    <group>
+                        <group string="Details">
+                            <field name="hotel_id"/>
+                            <field name="room_type_id"/>
+                            <field name="board_type"/>
+                        </group>
+                        <group string="Pricing">
+                            <field name="price"/>
+                            <field name="min_nights"/>
+                            <field name="is_refundable"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Cancellation Policy">
+                        <field name="cancellation_policy" nolabel="1" placeholder="Describe the cancellation policy..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_rate_plan" model="ir.actions.act_window">
+        <field name="name">Rate Plans</field>
+        <field name="res_model">hotel.rate.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- SERVICE -->
+    <record id="view_hotel_service_list" model="ir.ui.view">
+        <field name="name">hotel.service.list</field>
+        <field name="model">hotel.service</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="service_type"/>
+                <field name="sale_price"/>
+                <field name="billable"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hotel_service_kanban" model="ir.ui.view">
+        <field name="name">hotel.service.kanban</field>
+        <field name="model">hotel.service</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="service_type"/>
+                <field name="sale_price"/>
+                <field name="image_1920"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div>
+                                <img t-if="record.image_1920.raw_value"
+                                     t-att-src="kanban_image('hotel.service', 'image_1920', record.id.raw_value)"
+                                     alt="Service" style="width:100%;height:80px;object-fit:cover;border-radius:4px;margin-bottom:8px;"/>
+                            </div>
+                            <strong><field name="name"/></strong>
+                            <div class="text-muted small"><field name="service_type"/></div>
+                            <div class="fw-bold text-success"><field name="sale_price" widget="monetary"/></div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hotel_service_form" model="ir.ui.view">
+        <field name="name">hotel.service.form</field>
+        <field name="model">hotel.service</field>
+        <field name="arch" type="xml">
+            <form string="Service">
+                <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_1920'}"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Service name..."/></h1>
+                    </div>
+                    <group>
+                        <group string="Service Details">
+                            <field name="service_type"/>
+                            <field name="sale_price"/>
+                            <field name="billable"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Availability">
+                        <field name="room_type_ids" widget="many2many_tags"/>
+                        <field name="room_ids" widget="many2many_tags"/>
+                    </group>
+                    <group string="Notes">
+                        <field name="note" nolabel="1" placeholder="Service notes..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_service" model="ir.actions.act_window">
+        <field name="name">Services</field>
+        <field name="res_model">hotel.service</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+</odoo>

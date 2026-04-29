@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hotel_hotel_user,access.hotel.hotel.user,model_hotel_hotel,base.group_user,1,1,1,1
+access_hotel_room_user,access.hotel.room.user,model_hotel_room,base.group_user,1,1,1,1
+access_hotel_room_type_user,access.hotel.room.type.user,model_hotel_room_type,base.group_user,1,1,1,1
+access_hotel_guest_user,access.hotel.guest.user,model_hotel_guest,base.group_user,1,1,1,1
+access_hotel_amenity_user,access.hotel.amenity.user,model_hotel_amenity,base.group_user,1,1,1,1
+access_hotel_rate_plan_user,access.hotel.rate.plan.user,model_hotel_rate_plan,base.group_user,1,1,1,1
+access_hotel_service_user,access.hotel.service.user,model_hotel_service,base.group_user,1,1,1,1
+access_hotel_booking_user,access.hotel.booking.user,model_hotel_booking,base.group_user,1,1,1,1
+access_hotel_booking_line_user,access.hotel.booking.line.user,model_hotel_booking_line,base.group_user,1,1,1,1
+access_hotel_folio_user,access.hotel.folio.user,model_hotel_folio,base.group_user,1,1,1,1
+access_hotel_folio_line_user,access.hotel.folio.line.user,model_hotel_folio_line,base.group_user,1,1,1,1
+access_hotel_payment_user,access.hotel.payment.user,model_hotel_payment,base.group_user,1,1,1,1
+access_hotel_housekeeping_user,access.hotel.housekeeping.user,model_hotel_housekeeping,base.group_user,1,1,1,1
+access_hotel_maintenance_user,access.hotel.maintenance.user,model_hotel_maintenance,base.group_user,1,1,1,1

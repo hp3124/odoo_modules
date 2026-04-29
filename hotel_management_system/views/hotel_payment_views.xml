@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hotel_payment_search" model="ir.ui.view">
+        <field name="name">hotel.payment.search</field>
+        <field name="model">hotel.payment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="booking_id"/>
+                <field name="folio_id"/>
+                <field name="guest_id"/>
+                <filter name="draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="posted" string="Posted" domain="[('state','=','posted')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state','=','cancelled')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Method" name="group_method" context="{'group_by':'payment_method'}"/>
+                    <filter string="State" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by':'payment_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hotel_payment_list" model="ir.ui.view">
+        <field name="name">hotel.payment.list</field>
+        <field name="model">hotel.payment</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'posted'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="payment_date"/>
+                <field name="booking_id"/>
+                <field name="folio_id"/>
+                <field name="guest_id"/>
+                <field name="payment_method"/>
+                <field name="amount"/>
+                <field name="reference"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hotel_payment_form" model="ir.ui.view">
+        <field name="name">hotel.payment.form</field>
+        <field name="model">hotel.payment</field>
+        <field name="arch" type="xml">
+            <form string="Payment">
+                <header>
+                    <button name="action_post" type="object" string="Confirm Payment" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Cancel" class="btn-secondary" invisible="state == 'cancelled'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" class="btn-secondary" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Payment Details">
+                            <field name="payment_date"/>
+                            <field name="payment_method"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="reference"/>
+                        </group>
+                        <group string="Payment Link">
+                            <field name="booking_id" readonly="state != 'draft'"/>
+                            <field name="folio_id" domain="[('booking_id','=',booking_id)]" readonly="state != 'draft'"/>
+                            <field name="guest_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="note" placeholder="Payment notes..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_payment" model="ir.actions.act_window">
+        <field name="name">Payments</field>
+        <field name="res_model">hotel.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hotel_payment_search"/>
+    </record>
+</odoo>

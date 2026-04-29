@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ROOT -->
+    <menuitem id="menu_hotel_root" name="Hotel Management" sequence="10"/>
+
+    <!-- DASHBOARD — first item, opens on load -->
+    <menuitem id="menu_hotel_dashboard"
+              name="Dashboard"
+              parent="menu_hotel_root"
+              action="hotel_management_dashboard_action"
+              sequence="1"/>
+
+    <!-- FRONT DESK -->
+    <menuitem id="menu_hotel_frontdesk" name="Front Desk" parent="menu_hotel_root" sequence="10"/>
+    <menuitem id="menu_hotel_bookings" name="Bookings" parent="menu_hotel_frontdesk" action="action_hotel_booking" sequence="1"/>
+    <menuitem id="menu_hotel_guests"   name="Guests"   parent="menu_hotel_frontdesk" action="action_hotel_guest"   sequence="2"/>
+    <menuitem id="menu_hotel_folios"   name="Folios"   parent="menu_hotel_frontdesk" action="action_hotel_folio"   sequence="3"/>
+    <menuitem id="menu_hotel_payments" name="Payments" parent="menu_hotel_frontdesk" action="action_hotel_payment" sequence="4"/>
+
+    <!-- OPERATIONS -->
+    <menuitem id="menu_hotel_operations"    name="Operations"    parent="menu_hotel_root" sequence="20"/>
+    <menuitem id="menu_hotel_rooms"         name="Rooms"         parent="menu_hotel_operations" action="action_hotel_room"         sequence="1"/>
+    <menuitem id="menu_hotel_housekeeping"  name="Housekeeping"  parent="menu_hotel_operations" action="action_hotel_housekeeping"  sequence="2"/>
+    <menuitem id="menu_hotel_maintenance"   name="Maintenance"   parent="menu_hotel_operations" action="action_hotel_maintenance"   sequence="3"/>
+
+    <!-- CONFIGURATION -->
+    <menuitem id="menu_hotel_configuration" name="Configuration" parent="menu_hotel_root" sequence="30"/>
+    <menuitem id="menu_hotel_hotels"        name="Hotels"        parent="menu_hotel_configuration" action="action_hotel_hotel"        sequence="1"/>
+    <menuitem id="menu_hotel_room_types"    name="Room Types"    parent="menu_hotel_configuration" action="action_hotel_room_type"    sequence="2"/>
+    <menuitem id="menu_hotel_rate_plans"    name="Rate Plans"    parent="menu_hotel_configuration" action="action_hotel_rate_plan"    sequence="3"/>
+    <menuitem id="menu_hotel_amenities"     name="Amenities"     parent="menu_hotel_configuration" action="action_hotel_amenity"      sequence="4"/>
+    <menuitem id="menu_hotel_services"      name="Services"      parent="menu_hotel_configuration" action="action_hotel_service"      sequence="5"/>
+</odoo>

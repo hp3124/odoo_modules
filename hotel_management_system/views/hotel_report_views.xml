@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_hotel_booking_analysis" model="ir.actions.act_window">
+        <field name="name">Booking Analysis</field>
+        <field name="res_model">hotel.booking</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_hotel_booking_search"/>
+    </record>
+
+    <record id="action_hotel_revenue_analysis" model="ir.actions.act_window">
+        <field name="name">Revenue Analysis</field>
+        <field name="res_model">hotel.folio</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_hotel_folio_search"/>
+    </record>
+</odoo>

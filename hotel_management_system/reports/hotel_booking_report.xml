@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_hotel_booking" model="ir.actions.report">
+        <field name="name">Booking Confirmation</field>
+        <field name="model">hotel.booking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hotel_management_system.report_hotel_booking_document</field>
+        <field name="report_file">hotel_management_system.report_hotel_booking_document</field>
+        <field name="print_report_name">'Booking - %s' % (object.name)</field>
+    </record>
+
+    <template id="report_hotel_booking_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-6">
+                                <h2>Booking Confirmation</h2>
+                                <h3 t-field="o.name"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <div t-attf-class="badge rounded-pill bg-info text-white p-2" style="font-size: 1rem;">
+                                    Status: <span t-field="o.status"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>Guest Details</strong>
+                                <div><span t-field="o.guest_id.name"/></div>
+                                <div><span t-field="o.guest_id.email"/></div>
+                                <div><span t-field="o.guest_id.phone"/></div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Stay Details</strong>
+                                <div>Hotel: <span t-field="o.hotel_id.name"/></div>
+                                <div>Check-in: <span t-field="o.check_in"/></div>
+                                <div>Check-out: <span t-field="o.check_out"/></div>
+                                <div>Nights: <span t-field="o.nights"/></div>
+                                <div>Guests: <span t-field="o.adults"/> Adults, <span t-field="o.children"/> Children</div>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4 border-bottom pb-2">Room Details</h4>
+                        <table class="table table-sm mt-2">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th>Room</th>
+                                    <th>Type</th>
+                                    <th class="text-center">Guests</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.room_id.name"/></td>
+                                    <td><span t-field="line.room_type_id.name"/></td>
+                                    <td class="text-center"><span t-field="line.guest_count"/></td>
+                                    <td class="text-end"><span t-field="line.price_unit" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                                    <td class="text-end"><span t-field="line.subtotal" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-4">
+                            <div class="col-7">
+                                <t t-if="o.included_service_ids or o.included_amenity_ids">
+                                    <div class="bg-light p-3 rounded">
+                                        <h5 class="mb-2 text-primary">Stay Benefits</h5>
+                                        <ul class="list-unstyled small mb-0">
+                                            <li t-foreach="o.included_service_ids" t-as="s">
+                                                <i class="fa fa-check text-success me-1"></i> <span t-field="s.name"/> (Included)
+                                            </li>
+                                            <li t-foreach="o.included_amenity_ids" t-as="a">
+                                                <i class="fa fa-check text-success me-1"></i> <span t-field="a.name"/> (Included)
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </t>
+                                <div class="mt-3 small text-muted">
+                                    <strong>Notes:</strong>
+                                    <p t-field="o.internal_note"/>
+                                </div>
+                            </div>
+                            <div class="col-5">
+                                <table class="table table-sm text-end border-0">
+                                    <tr>
+                                        <td class="border-0"><strong>Total Amount</strong></td>
+                                        <td class="border-0"><span t-field="o.amount_total" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Amount Paid</td>
+                                        <td><span t-field="o.amount_paid" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                                    </tr>
+                                    <tr class="h4">
+                                        <td><strong>Balance Due</strong></td>
+                                        <td><strong><span t-field="o.amount_due" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></strong></td>
+                                    </tr>
+                                </table>
+                                <div class="text-end mt-2">
+                                    <span t-attf-class="badge rounded-pill #{'bg-success' if o.payment_state == 'paid' else 'bg-warning'} text-white">
+                                        Payment Status: <span t-field="o.payment_state"/>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

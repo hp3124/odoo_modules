@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hotel_folio_search" model="ir.ui.view">
+        <field name="name">hotel.folio.search</field>
+        <field name="model">hotel.folio</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="booking_id"/>
+                <field name="guest_id"/>
+                <filter name="draft" string="Draft" domain="[('status','=','draft')]"/>
+                <filter name="open" string="Open" domain="[('status','=','open')]"/>
+                <filter name="paid" string="Paid" domain="[('status','=','paid')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Guest" name="group_guest" context="{'group_by':'guest_id'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by':'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hotel_folio_list" model="ir.ui.view">
+        <field name="name">hotel.folio.list</field>
+        <field name="model">hotel.folio</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="booking_id"/>
+                <field name="guest_id"/>
+                <field name="amount_total"/>
+                <field name="amount_paid"/>
+                <field name="amount_due"/>
+                <field name="status" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hotel_folio_form" model="ir.ui.view">
+        <field name="name">hotel.folio.form</field>
+        <field name="model">hotel.folio</field>
+        <field name="arch" type="xml">
+            <form string="Guest Folio">
+                <header>
+                    <button name="action_open" type="object" string="Open Folio" class="btn-primary" invisible="status != 'draft'"/>
+                    <button name="action_register_payment" type="object" string="Register Payment" class="btn-primary" invisible="status == 'cancelled' or amount_due == 0"/>
+                    <button name="action_mark_paid" type="object" string="Mark as Paid" class="btn-primary" invisible="status == 'paid'"/>
+                    <button name="%(action_report_hotel_folio)d" type="action" string="Print Folio" class="btn-secondary"/>
+                    <button name="action_cancel" type="object" string="Cancel" class="btn-secondary" invisible="status in ('paid','cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" class="btn-secondary" invisible="status == 'draft'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,open,paid,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="payment_count" widget="statinfo" string="Payments"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Folio Details">
+                            <field name="booking_id" readonly="status != 'draft'"/>
+                            <field name="guest_id" readonly="1"/>
+                            <field name="hotel_id" readonly="1"/>
+                            <field name="booking_amount_total" readonly="1"/>
+                        </group>
+                        <group string="Payment Summary">
+                            <field name="amount_total" readonly="1"/>
+                            <field name="amount_paid" readonly="1"/>
+                            <field name="amount_due" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Stay Summary">
+                            <field name="booking_line_ids" readonly="1">
+                                <list>
+                                    <field name="room_id"/>
+                                    <field name="guest_count"/>
+                                    <field name="subtotal" sum="Stay Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Stay Charges" name="stay_charges">
+                            <field name="stay_line_ids" context="{'default_folio_id': id}" readonly="status in ('paid','cancelled')">
+                                <list editable="bottom" decoration-info="True">
+                                    <field name="name"/>
+                                    <field name="booking_line_id" domain="[('booking_id','=', parent.booking_id)]" optional="hide"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" readonly="1" sum="Stay Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Services" name="service_charges">
+                            <field name="service_line_ids" context="{'default_folio_id': id}" readonly="status in ('paid','cancelled')">
+                                <list editable="bottom" decoration-success="True">
+                                    <field name="service_id"/>
+                                    <field name="name"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" readonly="1" sum="Service Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Amenities" name="amenity_charges">
+                            <field name="amenity_line_ids" context="{'default_folio_id': id}" readonly="status in ('paid','cancelled')">
+                                <list editable="bottom" decoration-warning="True">
+                                    <field name="amenity_id"/>
+                                    <field name="name"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" readonly="1" sum="Amenity Total"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Notes">
+                            <field name="note" placeholder="Notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hotel_folio_pivot" model="ir.ui.view">
+        <field name="name">hotel.folio.pivot</field>
+        <field name="model">hotel.folio</field>
+        <field name="arch" type="xml">
+            <pivot string="Revenue Analysis">
+                <field name="amount_total" type="measure"/>
+                <field name="hotel_id" type="row"/>
+                <field name="status" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_hotel_folio_graph" model="ir.ui.view">
+        <field name="name">hotel.folio.graph</field>
+        <field name="model">hotel.folio</field>
+        <field name="arch" type="xml">
+            <graph string="Revenue Analysis" type="bar">
+                <field name="hotel_id"/>
+                <field name="amount_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_hotel_folio" model="ir.actions.act_window">
+        <field name="name">Folios</field>
+        <field name="res_model">hotel.folio</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_hotel_folio_search"/>
+    </record>
+</odoo>

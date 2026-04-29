@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="hotel_management_system.HotelDashboard">
+        <div class="o_hotel_dashboard">
+
+            <div class="o_hotel_dashboard_header">
+                <div>
+                    <h2 class="o_hotel_title">Hotel Performance</h2>
+                    <p class="o_hotel_subtitle">Live occupancy, revenue and booking overview</p>
+                </div>
+                <button class="o_hotel_refresh_btn" t-on-click="loadData">&#8635; Refresh</button>
+            </div>
+
+            <t t-if="state.loading">
+                <div class="o_hotel_loading">
+                    <div class="o_hotel_spinner"></div>
+                    <span>Loading dashboard...</span>
+                </div>
+            </t>
+
+            <t t-else="">
+                <!-- KPI CARDS -->
+                <div class="o_hotel_kpi_grid">
+                    <div class="o_hotel_kpi_card">
+                        <div class="o_hotel_kpi_icon" style="background:#e8f2ee;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2d7a5f" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+                        </div>
+                        <div class="o_hotel_kpi_label">Occupancy</div>
+                        <div class="o_hotel_kpi_value">
+                            <t t-esc="state.data.kpis.occupancy_rate"/>%
+                        </div>
+                        <div class="o_hotel_kpi_sub">
+                            <t t-esc="state.data.kpis.total_rooms - state.data.kpis.available_rooms"/> / <t t-esc="state.data.kpis.total_rooms"/> rooms occupied
+                        </div>
+                    </div>
+
+                    <div class="o_hotel_kpi_card">
+                        <div class="o_hotel_kpi_icon" style="background:#fff3dc;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b86e00" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        </div>
+                        <div class="o_hotel_kpi_label">Total Revenue</div>
+                        <div class="o_hotel_kpi_value">
+                            <t t-esc="formatCurrency(state.data.kpis.revenue)"/>
+                        </div>
+                        <div class="o_hotel_kpi_sub">All confirmed payments</div>
+                    </div>
+
+                    <div class="o_hotel_kpi_card">
+                        <div class="o_hotel_kpi_icon" style="background:#e8f0f9;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#185fa5" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                        </div>
+                        <div class="o_hotel_kpi_label">Today's Bookings</div>
+                        <div class="o_hotel_kpi_value">
+                            <t t-esc="state.data.kpis.daily_bookings"/>
+                        </div>
+                        <div class="o_hotel_kpi_sub"><t t-esc="state.data.kpis.weekly_bookings"/> this week</div>
+                    </div>
+
+                    <div class="o_hotel_kpi_card">
+                        <div class="o_hotel_kpi_icon" style="background:#dcf5eb;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a6b40" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        </div>
+                        <div class="o_hotel_kpi_label">Available Rooms</div>
+                        <div class="o_hotel_kpi_value">
+                            <t t-esc="state.data.kpis.available_rooms"/>
+                        </div>
+                        <div class="o_hotel_kpi_sub">of <t t-esc="state.data.kpis.total_rooms"/> total rooms</div>
+                    </div>
+
+                    <div class="o_hotel_kpi_card">
+                        <div class="o_hotel_kpi_icon" style="background:#fde7e6;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b53a2d" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+                        </div>
+                        <div class="o_hotel_kpi_label">Today's Movements</div>
+                        <div class="o_hotel_kpi_value">
+                            <t t-esc="state.data.kpis.arrivals"/> / <t t-esc="state.data.kpis.departures"/>
+                        </div>
+                        <div class="o_hotel_kpi_sub">arrivals / departures</div>
+                    </div>
+
+                    <div class="o_hotel_kpi_card">
+                        <div class="o_hotel_kpi_icon" style="background:#fceccc;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a26d00" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                        </div>
+                        <div class="o_hotel_kpi_label">Pending Collection</div>
+                        <div class="o_hotel_kpi_value">
+                            <t t-esc="formatCurrency(state.data.kpis.pending_amount)"/>
+                        </div>
+                        <div class="o_hotel_kpi_sub">open booking balance</div>
+                    </div>
+                </div>
+
+                <!-- CHARTS -->
+                <div class="o_hotel_chart_grid">
+                    <div class="o_hotel_chart_card o_hotel_chart_wide">
+                        <div class="o_hotel_card_title">Booking Trend — Last 7 Days</div>
+                        <div class="o_hotel_chart_canvas_wrap">
+                            <canvas t-ref="bookingTrendChart"/>
+                        </div>
+                    </div>
+                    <div class="o_hotel_chart_card">
+                        <div class="o_hotel_card_title">Revenue — Last 7 Days</div>
+                        <div class="o_hotel_chart_canvas_wrap">
+                            <canvas t-ref="revenueChart"/>
+                        </div>
+                    </div>
+                    <div class="o_hotel_chart_card">
+                        <div class="o_hotel_card_title">Room Status</div>
+                        <div class="o_hotel_chart_canvas_wrap">
+                            <canvas t-ref="roomStatusChart"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_hotel_chart_card o_hotel_recent_bookings">
+                    <div class="o_hotel_card_title">Recent Bookings</div>
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Booking</th>
+                                <th>Guest</th>
+                                <th>Hotel</th>
+                                <th>Room</th>
+                                <th>Status</th>
+                                <th class="text-end">Due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.data.recent_bookings" t-as="booking" t-key="booking.name">
+                                <td><t t-esc="booking.name"/></td>
+                                <td><t t-esc="booking.guest"/></td>
+                                <td><t t-esc="booking.hotel"/></td>
+                                <td><t t-esc="booking.room"/></td>
+                                <td><span class="badge text-bg-light"><t t-esc="booking.status"/></span></td>
+                                <td class="text-end"><t t-esc="formatCurrency(booking.amount_due)"/></td>
+                            </tr>
+                            <tr t-if="!state.data.recent_bookings.length">
+                                <td colspan="6" class="text-center text-muted py-4">No bookings available.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

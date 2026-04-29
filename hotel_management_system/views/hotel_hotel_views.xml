@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hotel_hotel_list" model="ir.ui.view">
+        <field name="name">hotel.hotel.list</field>
+        <field name="model">hotel.hotel</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="room_count"/>
+                <field name="occupied_room_count"/>
+                <field name="booking_count"/>
+                <field name="folio_count"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hotel_hotel_form" model="ir.ui.view">
+        <field name="name">hotel.hotel.form</field>
+        <field name="model">hotel.hotel</field>
+        <field name="arch" type="xml">
+            <form string="Hotel">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_rooms" type="object" class="oe_stat_button" icon="fa-bed">
+                            <field name="room_count" widget="statinfo" string="Rooms"/>
+                        </button>
+                        <button name="action_view_bookings" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="booking_count" widget="statinfo" string="Bookings"/>
+                        </button>
+                        <button name="action_view_folios" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="folio_count" widget="statinfo" string="Folios"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Property name"/></h1>
+                        <div class="text-muted"><field name="code"/></div>
+                    </div>
+                    <group>
+                        <group string="Contact">
+                            <field name="phone"/>
+                            <field name="email"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group string="Occupancy Overview">
+                            <field name="occupied_room_count" readonly="1"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Address">
+                            <field name="address" placeholder="Street, city, state, postal code"/>
+                        </page>
+                        <page string="Rooms">
+                            <field name="room_ids" context="{'default_hotel_id': id}">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="room_type_id"/>
+                                    <field name="capacity"/>
+                                    <field name="price"/>
+                                    <field name="status" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_hotel" model="ir.actions.act_window">
+        <field name="name">Hotels</field>
+        <field name="res_model">hotel.hotel</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first hotel or property.</p>
+        </field>
+    </record>
+</odoo>

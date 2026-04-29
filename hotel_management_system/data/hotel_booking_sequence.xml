@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_hotel_booking" model="ir.sequence">
+        <field name="name">Hotel Booking</field>
+        <field name="code">hotel.booking</field>
+        <field name="prefix">HBK/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_hotel_folio" model="ir.sequence">
+        <field name="name">Hotel Folio</field>
+        <field name="code">hotel.folio</field>
+        <field name="prefix">HFL/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_hotel_payment" model="ir.sequence">
+        <field name="name">Hotel Payment</field>
+        <field name="code">hotel.payment</field>
+        <field name="prefix">HPM/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

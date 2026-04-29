@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hotel_room_search" model="ir.ui.view">
+        <field name="name">hotel.room.search</field>
+        <field name="model">hotel.room</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="hotel_id"/>
+                <field name="room_type_id"/>
+                <filter name="available" string="Available" domain="[('status','=','available')]"/>
+                <filter name="occupied" string="Occupied" domain="[('status','=','occupied')]"/>
+                <filter name="maintenance" string="Maintenance" domain="[('status','=','maintenance')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Hotel" name="group_hotel" context="{'group_by':'hotel_id'}"/>
+                    <filter string="Room Type" name="group_type" context="{'group_by':'room_type_id'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by':'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hotel_room_list" model="ir.ui.view">
+        <field name="name">hotel.room.list</field>
+        <field name="model">hotel.room</field>
+        <field name="arch" type="xml">
+            <list decoration-success="status == 'available'" decoration-warning="status in ('maintenance','cleaning')" decoration-danger="status == 'occupied'">
+                <field name="name"/>
+                <field name="hotel_id"/>
+                <field name="room_type_id"/>
+                <field name="capacity"/>
+                <field name="price"/>
+                <field name="status" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hotel_room_kanban" model="ir.ui.view">
+        <field name="name">hotel.room.kanban</field>
+        <field name="model">hotel.room</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" class="o_kanban_small_column">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="hotel_id"/>
+                <field name="room_type_id"/>
+                <field name="capacity"/>
+                <field name="price"/>
+                <field name="status"/>
+                <field name="image_1920"/>
+                <field name="current_booking_id"/>
+                <field name="current_booking_display"/>
+                <field name="active_housekeeping_count"/>
+                <field name="active_maintenance_count"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click p-0 overflow-hidden border-0 shadow-sm rounded-lg mb-3 bg-white" style="transition: all 0.3s ease;">
+                            <div class="position-relative">
+                                <img t-if="record.image_1920.raw_value"
+                                     t-att-src="kanban_image('hotel.room', 'image_1920', record.id.raw_value)"
+                                     alt="Room" style="width:100%; height:140px; object-fit:cover;"/>
+                                <div t-else="" class="d-flex align-items-center justify-content-center bg-light text-muted" style="width:100%; height:140px;">
+                                    <i class="fa fa-bed fa-3x opacity-25"></i>
+                                </div>
+                                <div t-attf-class="position-absolute top-0 end-0 m-2 badge rounded-pill px-3 py-2 shadow-sm #{record.status.raw_value == 'available' ? 'bg-success' : (record.status.raw_value == 'occupied' ? 'bg-danger' : 'bg-warning')} text-white">
+                                    <field name="status"/>
+                                </div>
+                            </div>
+                            <div class="p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h5 class="mb-0 fw-bold">Room <field name="name"/></h5>
+                                    <div class="text-primary fw-bold">
+                                        <field name="price" widget="monetary"/>
+                                    </div>
+                                </div>
+                                <div class="text-muted small mb-3">
+                                    <i class="fa fa-tag me-1"></i> <field name="room_type_id"/>
+                                </div>
+                                
+                                <div t-if="record.current_booking_id.raw_value" class="bg-light rounded p-2 mb-3">
+                                    <div class="text-muted extra-small text-uppercase fw-bold mb-1" style="font-size: 0.65rem;">Active Guest</div>
+                                    <div class="text-dark small text-truncate"><i class="fa fa-user-circle me-1 text-primary"></i> <field name="current_booking_display"/></div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                    <div class="d-flex gap-2">
+                                        <span t-attf-class="badge rounded-pill bg-light text-muted border #{record.active_housekeeping_count.raw_value > 0 ? 'text-warning border-warning' : ''}" title="Housekeeping Tasks">
+                                            <i class="fa fa-magic me-1"></i> <t t-esc="record.active_housekeeping_count.value"/>
+                                        </span>
+                                        <span t-attf-class="badge rounded-pill bg-light text-muted border #{record.active_maintenance_count.raw_value > 0 ? 'text-danger border-danger' : ''}" title="Maintenance Requests">
+                                            <i class="fa fa-wrench me-1"></i> <t t-esc="record.active_maintenance_count.value"/>
+                                        </span>
+                                    </div>
+                                    <div class="text-muted small">
+                                        <i class="fa fa-users me-1"></i> <field name="capacity"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hotel_room_form" model="ir.ui.view">
+        <field name="name">hotel.room.form</field>
+        <field name="model">hotel.room</field>
+        <field name="arch" type="xml">
+            <form string="Room">
+                <header>
+                    <button name="action_set_available" type="object" string="Set Available" class="btn-primary" invisible="status == 'available' or current_booking_id"/>
+                    <button name="action_set_cleaning" type="object" string="Send to Cleaning" class="btn-secondary" invisible="status == 'cleaning'"/>
+                    <button name="action_set_maintenance" type="object" string="Send to Maintenance" class="btn-secondary" invisible="status == 'maintenance'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="available,occupied,cleaning,maintenance"/>
+                </header>
+                <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_1920'}"/>
+                    <div class="oe_title">
+                        <label class="o_form_label" for="name">Room Number</label>
+                        <h1><field name="name" placeholder="e.g. 101"/></h1>
+                    </div>
+                    <group>
+                        <group string="Room Details">
+                            <field name="hotel_id"/>
+                            <field name="room_type_id"/>
+                            <field name="capacity"/>
+                            <field name="price"/>
+                        </group>
+                        <group string="Room Status">
+                            <field name="current_booking_display" readonly="1"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Included Room Benefits">
+                        <field name="amenity_ids" widget="many2many_tags" domain="[('charge_type', '=', 'included')]"/>
+                        <field name="service_ids" widget="many2many_tags" domain="[('charge_type', '=', 'included')]"/>
+                    </group>
+                    <notebook>
+                        <page string="Booking History">
+                            <field name="booking_line_ids" readonly="1">
+                                <list>
+                                    <field name="booking_id"/>
+                                    <field name="check_in"/>
+                                    <field name="check_out"/>
+                                    <field name="nights"/>
+                                    <field name="subtotal"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Housekeeping">
+                            <field name="housekeeping_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="task_type"/>
+                                    <field name="scheduled_date"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Maintenance">
+                            <field name="maintenance_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="maintenance_type"/>
+                                    <field name="request_date"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="notes" placeholder="Room notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_room" model="ir.actions.act_window">
+        <field name="name">Rooms</field>
+        <field name="res_model">hotel.room</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_hotel_room_search"/>
+    </record>
+</odoo>

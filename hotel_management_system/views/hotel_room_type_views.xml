@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hotel_room_type_list" model="ir.ui.view">
+        <field name="name">hotel.room.type.list</field>
+        <field name="model">hotel.room.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="max_adults"/>
+                <field name="max_children"/>
+                <field name="default_price"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hotel_room_type_kanban" model="ir.ui.view">
+        <field name="name">hotel.room.type.kanban</field>
+        <field name="model">hotel.room.type</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="default_price"/>
+                <field name="max_adults"/>
+                <field name="max_children"/>
+                <field name="image_1920"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click p-0 overflow-hidden border-0 shadow-sm rounded-lg mb-3" style="width: 300px; transition: transform 0.2s;">
+                            <div class="position-relative">
+                                <img t-if="record.image_1920.raw_value"
+                                     t-att-src="kanban_image('hotel.room.type', 'image_1920', record.id.raw_value)"
+                                     alt="Room Type" style="width:100%; height:180px; object-fit:cover;"/>
+                                <div t-else="" class="d-flex align-items-center justify-content-center bg-light" style="width:100%; height:180px;">
+                                    <i class="fa fa-hotel fa-4x text-muted opacity-25"></i>
+                                </div>
+                                <div class="position-absolute bottom-0 start-0 w-100 p-3" style="background: linear-gradient(transparent, rgba(0,0,0,0.7));">
+                                    <h4 class="text-white mb-0 fw-bold"><field name="name"/></h4>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-white">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="text-primary fw-bold fs-5">
+                                        <field name="default_price" widget="monetary"/>
+                                        <span class="text-muted small fw-normal">/ night</span>
+                                    </div>
+                                    <div class="badge rounded-pill bg-info text-white px-2 py-1">
+                                        <i class="fa fa-users me-1"></i>
+                                        <t t-esc="record.max_adults.value + record.max_children.value"/> Max
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-3 text-muted small border-top pt-2">
+                                    <span><i class="fa fa-male me-1"></i> <field name="max_adults"/> Adults</span>
+                                    <span><i class="fa fa-child me-1"></i> <field name="max_children"/> Children</span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hotel_room_type_form" model="ir.ui.view">
+        <field name="name">hotel.room.type.form</field>
+        <field name="model">hotel.room.type</field>
+        <field name="arch" type="xml">
+            <form string="Room Type">
+                <sheet>
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_1920'}"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Room type name..."/></h1>
+                    </div>
+                    <group>
+                        <group string="Occupancy &amp; Pricing">
+                            <field name="default_price"/>
+                            <field name="max_adults"/>
+                            <field name="max_children"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Included Stay Benefits">
+                            <field name="amenity_ids" widget="many2many_tags" domain="[('charge_type','=','included')]"/>
+                            <field name="service_ids" widget="many2many_tags" domain="[('charge_type','=','included')]"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Rooms">
+                            <field name="room_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="capacity"/>
+                                    <field name="price"/>
+                                    <field name="status" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description">
+                            <field name="description" placeholder="Describe this room type..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_room_type" model="ir.actions.act_window">
+        <field name="name">Room Types</field>
+        <field name="res_model">hotel.room.type</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+</odoo>

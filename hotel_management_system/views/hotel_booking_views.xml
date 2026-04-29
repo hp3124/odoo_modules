@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hotel_booking_search" model="ir.ui.view">
+        <field name="name">hotel.booking.search</field>
+        <field name="model">hotel.booking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="guest_id"/>
+                <field name="hotel_id"/>
+                <filter name="draft" string="Draft" domain="[('status','=','draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('status','=','confirmed')]"/>
+                <filter name="checked_in" string="Checked In" domain="[('status','=','checked_in')]"/>
+                <filter name="checked_out" string="Checked Out" domain="[('status','=','checked_out')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Guest" name="group_guest" context="{'group_by':'guest_id'}"/>
+                    <filter string="Hotel" name="group_hotel" context="{'group_by':'hotel_id'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by':'status'}"/>
+                    <filter string="Arrival Date" name="group_check_in" context="{'group_by':'check_in'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hotel_booking_list" model="ir.ui.view">
+        <field name="name">hotel.booking.list</field>
+        <field name="model">hotel.booking</field>
+        <field name="arch" type="xml">
+            <list decoration-info="status == 'draft'" decoration-success="status == 'confirmed'" decoration-warning="status == 'checked_in'" decoration-muted="status == 'cancelled'">
+                <field name="name"/>
+                <field name="guest_id"/>
+                <field name="hotel_id"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="amount_total" sum="Total Amount"/>
+                <field name="payment_state" widget="badge" decoration-success="payment_state == 'paid'" decoration-warning="payment_state == 'partial'" decoration-danger="payment_state == 'pending'"/>
+                <field name="status" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hotel_booking_kanban" model="ir.ui.view">
+        <field name="name">hotel.booking.kanban</field>
+        <field name="model">hotel.booking</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="status" class="o_kanban_small_column">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="guest_id"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="amount_total"/>
+                <field name="payment_state"/>
+                <field name="status"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click p-3 border-0 shadow-sm rounded-lg mb-3 bg-white">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong class="text-primary" style="font-size: 1.1rem;"><field name="name"/></strong>
+                                <span t-attf-class="badge rounded-pill #{record.payment_state.raw_value == 'paid' ? 'bg-success' : (record.payment_state.raw_value == 'partial' ? 'bg-warning' : 'bg-danger')} text-white">
+                                    <field name="payment_state"/>
+                                </span>
+                            </div>
+                            <div class="mb-2">
+                                <i class="fa fa-user me-2 text-muted"></i> <field name="guest_id"/>
+                            </div>
+                            <div class="row small text-muted mb-3">
+                                <div class="col-6">
+                                    <i class="fa fa-sign-in me-1"></i> <field name="check_in"/>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <i class="fa fa-sign-out me-1"></i> <field name="check_out"/>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <div class="text-muted small"><field name="hotel_id"/></div>
+                                <div class="fw-bold text-dark">
+                                    <field name="amount_total" widget="monetary"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_hotel_booking_form" model="ir.ui.view">
+        <field name="name">hotel.booking.form</field>
+        <field name="model">hotel.booking</field>
+        <field name="arch" type="xml">
+            <form string="Booking">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm Booking" class="btn-primary" invisible="status != 'draft'"/>
+                    <button name="action_check_in" type="object" string="Process Check-In" class="btn-primary" invisible="not can_check_in" icon="fa-sign-in"/>
+                    <button name="action_check_out" type="object" string="Process Check-Out" class="btn-primary" invisible="not can_check_out" icon="fa-sign-out"/>
+                    <button name="action_register_payment" type="object" string="Register Payment" class="btn-primary" invisible="status not in ('confirmed','checked_in','checked_out') or amount_due == 0"/>
+                    <button name="action_create_folio" type="object" string="Create Folio" class="btn-secondary" invisible="status == 'cancelled' or folio_count &gt; 0"/>
+                    <button name="action_cancel" type="object" string="Cancel" class="btn-secondary" invisible="status in ('checked_out','cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" class="btn-secondary" invisible="status == 'draft' or status == 'checked_out'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,confirmed,checked_in,checked_out"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_folio" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="folio_count == 0">
+                            <field name="folio_count" widget="statinfo" string="Folio"/>
+                        </button>
+                        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-money">
+                            <field name="payment_count" widget="statinfo" string="Payments"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Guest &amp; Hotel">
+                            <field name="guest_id" readonly="status != 'draft'"/>
+                            <field name="hotel_id" readonly="status != 'draft'"/>
+                            <field name="booking_source" readonly="status != 'draft'"/>
+                        </group>
+                        <group string="Stay Schedule">
+                            <field name="check_in" readonly="1"/>
+                            <field name="nights" readonly="status != 'draft'"/>
+                            <field name="check_out" readonly="1"/>
+                            <field name="adults" readonly="status != 'draft'"/>
+                            <field name="children" readonly="status != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Room Selection" name="room_selection">
+                            <field name="line_ids" readonly="status != 'draft'" context="{'default_booking_id': id}">
+                                <list editable="bottom">
+                                    <field name="room_id" 
+                                           domain="[('hotel_id', '=', parent.hotel_id), ('status', '=', 'available')]"
+                                           context="{'default_hotel_id': parent.hotel_id}"/>
+                                    <field name="room_type_id"/>
+                                    <field name="rate_plan_id" domain="[('room_type_id', '=', room_type_id)]"/>
+                                    <field name="guest_count"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" sum="Rooms Total"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                                <field name="amount_paid"/>
+                                <field name="amount_due" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Included Benefits" name="included_benefits">
+                            <div class="alert alert-info py-2 mb-3" invisible="not available_service_note">
+                                <i class="fa fa-info-circle me-1"></i> <field name="available_service_note"/>
+                            </div>
+                            <group>
+                                <group string="Included Services">
+                                    <field name="included_service_ids" widget="many2many_tags" nolabel="1"/>
+                                </group>
+                                <group string="Included Amenities">
+                                    <field name="included_amenity_ids" widget="many2many_tags" nolabel="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Notes">
+                            <field name="internal_note" placeholder="Internal notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_booking" model="ir.actions.act_window">
+        <field name="name">Bookings</field>
+        <field name="res_model">hotel.booking</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a new guest booking.</p>
+        </field>
+    </record>
+</odoo>

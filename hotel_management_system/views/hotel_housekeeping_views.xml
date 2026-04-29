@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hotel_housekeeping_search" model="ir.ui.view">
+        <field name="name">hotel.housekeeping.search</field>
+        <field name="model">hotel.housekeeping</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="room_id"/>
+                <field name="assigned_to"/>
+                <filter name="today" string="Today" domain="[('scheduled_date','&gt;=', datetime.datetime.now().replace(hour=0,minute=0,second=0).strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                <filter name="pending" string="Pending" domain="[('state','in',['draft','assigned'])]"/>
+                <filter name="done" string="Done" domain="[('state','=','done')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Room" name="group_room" context="{'group_by':'room_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by':'state'}"/>
+                    <filter string="Task Type" name="group_type" context="{'group_by':'task_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_hotel_housekeeping_list" model="ir.ui.view">
+        <field name="name">hotel.housekeeping.list</field>
+        <field name="model">hotel.housekeeping</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'assigned'" decoration-success="state == 'done'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="room_id"/>
+                <field name="hotel_id"/>
+                <field name="task_type"/>
+                <field name="scheduled_date"/>
+                <field name="assigned_to"/>
+                <field name="priority" widget="priority"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hotel_housekeeping_form" model="ir.ui.view">
+        <field name="name">hotel.housekeeping.form</field>
+        <field name="model">hotel.housekeeping</field>
+        <field name="arch" type="xml">
+            <form string="Housekeeping Task">
+                <header>
+                    <button name="action_assign" type="object" string="Assign" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Mark Done" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_cancel" type="object" string="Cancel" class="btn-secondary" invisible="state in ('done','cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,assigned,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Task description..."/></h1>
+                    </div>
+                    <group>
+                        <group string="Task">
+                            <field name="room_id"/>
+                            <field name="hotel_id" readonly="1"/>
+                            <field name="task_type"/>
+                            <field name="booking_id" domain="[('hotel_id','=',hotel_id)]"/>
+                        </group>
+                        <group string="Execution">
+                            <field name="scheduled_date"/>
+                            <field name="assigned_to"/>
+                            <field name="priority" widget="priority"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="note" nolabel="1" placeholder="Task notes..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hotel_housekeeping" model="ir.actions.act_window">
+        <field name="name">Housekeeping</field>
+        <field name="res_model">hotel.housekeeping</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hotel_housekeeping_search"/>
+    </record>
+</odoo>
